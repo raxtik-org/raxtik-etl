@@ -279,83 +279,39 @@ def test_sdk_rejects_unsupported_package_format_version(tmp_path: Path) -> None:
         BaseDataset("2024Q1", source="faers", package_dir=pkg_dir, tier="bronze")
 
 
-def test_as_of_pruning_preserves_exact_winners(tmp_path: Path) -> None:
-    """Range pruning on first_quarter/latest_quarter keeps as_of_period exact across edge cases."""
-    pkg_dir = tmp_path / "packages"
-    index_root = tmp_path / "silver" / "index"
-
-    p_23q4 = _build_bronze_package(
-        pkg_dir / "faers_2023Q4.duckdb",
-        demo_rows=[("10", "C_EARLY", 1, "20231015", None)],
-        drug_rows=[("10", 1, "DRUG_A")],
-        reac_rows=[("10", "NAUSEA")],
-    )
-    p_24q1 = _build_bronze_package(
-        pkg_dir / "faers_2024Q1.duckdb",
-        demo_rows=[
-            ("21", "C_MULTI", 1, "20240115", None),
-            ("22", "C_OOO", 2, "20240201", None),
-        ],
-        drug_rows=[("21", 1, "DRUG_B"), ("22", 1, "DRUG_C")],
-        reac_rows=[("21", "HEADACHE"), ("22", "FEVER")],
-    )
-    p_24q2 = _build_bronze_package(
-        pkg_dir / "faers_2024Q2.duckdb",
-        demo_rows=[("31", "C_OOO", 1, "20240415", None)],
-        drug_rows=[("31", 1, "DRUG_C_OLD")],
-        reac_rows=[("31", "FEVER")],
-    )
-    p_24q3 = _build_bronze_package(
-        pkg_dir / "faers_2024Q3.duckdb",
-        demo_rows=[("41", "C_MULTI", 2, "20240715", None)],
-        drug_rows=[("41", 1, "DRUG_B_NEW")],
-        reac_rows=[("41", "HEADACHE")],
-    )
-    p_25q1 = _build_bronze_package(
-        pkg_dir / "faers_2025Q1.duckdb",
-        demo_rows=[("51", "C_LATE", 1, "20250115", None)],
-        drug_rows=[("51", 1, "DRUG_D")],
-        reac_rows=[("51", "RASH")],
-    )
-
+def test_as_of_pruning(tmp_path: Path) -> None:
+    """Range pruning on first_quarter/latest_quarter preserves exact as_of_period winners."""
+    pkg_dir, index_root = tmp_path / "packages", tmp_path / "silver" / "index"
     state = ShardedStateIndex(
         index_root, tier="silver", source="faers", policy=ResolutionPolicy(shard_count=4)
     )
-    for path, period in [
-        (p_23q4, "2023Q4"),
-        (p_24q1, "2024Q1"),
-        (p_24q2, "2024Q2"),
-        (p_24q3, "2024Q3"),
-        (p_25q1, "2025Q1"),
+    periods = {
+        "2023Q4": [("10", "C_EARLY", 1, "20231015", None)],
+        "2024Q1": [("21", "C_MULTI", 1, "20240115", None), ("22", "C_OOO", 2, "20240201", None)],
+        "2024Q2": [("31", "C_OOO", 1, "20240415", None)],
+        "2024Q3": [("41", "C_MULTI", 2, "20240715", None)],
+        "2025Q1": [("51", "C_LATE", 1, "20250115", None)],
+    }
+    for period, demo_rows in periods.items():
+        pkg = _build_bronze_package(
+            pkg_dir / f"faers_{period}.duckdb",
+            demo_rows,
+            [(r[0], 1, "DRUG_X") for r in demo_rows],
+            [(r[0], "REAC_X") for r in demo_rows],
+        )
+        state.update_with_period(pkg, period)
+
+    for q, as_of, expected in [
+        ("2024Q1", "2024Q2", ["C_MULTI", "C_OOO"]),
+        ("2024Q1", "2024Q3", ["C_OOO"]),
+        ("2024Q2", "2024Q2", []),
     ]:
-        state.update_with_period(path, period)
-
-    with BaseDataset(
-        "2024Q1",
-        source="faers",
-        package_dir=pkg_dir,
-        tier="silver",
-        index_dir=index_root,
-        as_of_period="2024Q2",
-    ) as ds:
-        assert sorted(ds.cases()["case_id"].to_list()) == ["C_MULTI", "C_OOO"]
-
-    with BaseDataset(
-        "2024Q1",
-        source="faers",
-        package_dir=pkg_dir,
-        tier="silver",
-        index_dir=index_root,
-        as_of_period="2024Q3",
-    ) as ds:
-        assert ds.cases()["case_id"].to_list() == ["C_OOO"]
-
-    with BaseDataset(
-        "2024Q2",
-        source="faers",
-        package_dir=pkg_dir,
-        tier="silver",
-        index_dir=index_root,
-        as_of_period="2024Q2",
-    ) as ds:
-        assert ds.cases()["case_id"].to_list() == []
+        with BaseDataset(
+            q,
+            source="faers",
+            package_dir=pkg_dir,
+            tier="silver",
+            index_dir=index_root,
+            as_of_period=as_of,
+        ) as ds:
+            assert sorted(ds.cases()["case_id"].to_list()) == expected
