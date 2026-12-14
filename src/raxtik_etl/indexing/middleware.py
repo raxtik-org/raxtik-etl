@@ -47,6 +47,7 @@ def _winning_records_select_sql(
         "        case_id,\n"
         f"        list_filter(timeline, lambda x: x.quarter <= '{as_of}') AS tl\n"
         f"    FROM {state_source}\n"
+        f"    WHERE first_quarter <= '{period}' AND latest_quarter >= '{period}'\n"
         ")\n"
         "SELECT\n"
         "    case_id,\n"
