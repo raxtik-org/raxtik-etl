@@ -1,5 +1,6 @@
 # raxtik-etl ⚡
 
+[![PyPI version](https://img.shields.io/pypi/v/raxtik-etl.svg)](https://pypi.org/project/raxtik-etl/)
 [![Documentation Status](https://img.shields.io/readthedocs/raxtik-etl)](https://raxtik-etl.readthedocs.io/en/latest/)
 [![CI](https://github.com/raxtik-org/raxtik-etl/actions/workflows/ci.yml/badge.svg)](https://github.com/raxtik-org/raxtik-etl/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/raxtik-org/raxtik-etl/graph/badge.svg?token=)](https://codecov.io/gh/raxtik-org/raxtik-etl)

@@ -66,7 +66,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         id: changelog
         continue-on-error: true
-        uses: mindsers/changelog-reader-action@5ca6b859dbd794b56d53077cf5969269e676ec66 # v2.4.0
+        uses: mindsers/changelog-reader-action@1faaf50aa09d5793d9a100819973df801febfb31 # v2.4.0
         with:
           path: ./CHANGELOG.md
           version_scheme: pep440

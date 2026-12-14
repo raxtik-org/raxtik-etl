@@ -5,7 +5,7 @@
     "config:recommended",
     ":dependencyDashboard",
     ":semanticCommits",
-    ":combineUpdateAutomations"
+    "helpers:pinGitHubActionDigests"
   ],
   "labels": ["dependencies"],
   "schedule": ["before 6am on monday"],
@@ -15,7 +15,7 @@
   "rebaseWhen": "auto",
   "packageRules": [
     {
-      "matchPackagePatterns": ["*"],
+      "matchPackageNames": ["*"],
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "all non-major dependencies",
       "groupSlug": "all-minor-patch"
@@ -24,12 +24,14 @@
       "description": "Pin GitHub Actions to full commit SHAs for security and immutability",
       "matchManagers": ["github-actions"],
       "groupName": "github-actions",
+      "groupSlug": "github-actions",
       "pinDigests": true
     },
     {
       "description": "Group pre-commit hook updates",
       "matchManagers": ["pre-commit"],
-      "groupName": "pre-commit hooks"
+      "groupName": "pre-commit hooks",
+      "groupSlug": "pre-commit-hooks"
     },
     {
       "description": "Prevent bumping required Python version automatically",
