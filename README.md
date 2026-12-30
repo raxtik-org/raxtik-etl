@@ -1,11 +1,12 @@
 # raxtik-etl ⚡
 
 [![PyPI version](https://img.shields.io/pypi/v/raxtik-etl.svg)](https://pypi.org/project/raxtik-etl/)
+[![PyPI downloads](https://img.shields.io/pypi/dm/raxtik-etl.svg)](https://pypistats.org/packages/raxtik-etl)
+[![Python versions](https://img.shields.io/pypi/pyversions/raxtik-etl.svg)](https://pypi.org/project/raxtik-etl/)
 [![Documentation Status](https://img.shields.io/readthedocs/raxtik-etl)](https://raxtik-etl.readthedocs.io/en/latest/)
 [![CI](https://github.com/raxtik-org/raxtik-etl/actions/workflows/ci.yml/badge.svg)](https://github.com/raxtik-org/raxtik-etl/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/raxtik-org/raxtik-etl/graph/badge.svg?token=)](https://codecov.io/gh/raxtik-org/raxtik-etl)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](./LICENSE)
-[![Python >= 3.11](https://img.shields.io/badge/python->=_3.11-blue.svg)](https://www.python.org/downloads/)
 
 High-performance canonical pharmacovigilance (PV) data engine and packaging toolkit powered by **DuckDB** and **Polars**.
 
